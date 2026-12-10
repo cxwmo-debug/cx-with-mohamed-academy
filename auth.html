@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سجّل / ادخل — Cx with Mohamed</title>
+<meta name="description" content="حساب تجريبي لأكاديمية Cx: سجّل وادخل وتابع تقدمك. تجريبي بس — مفيش حسابات حقيقية لسه.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="demo-bar"><b>نسخة تجريبية v1</b> الحساب ده تجريبي وعلى جهازك بس — متستخدمش باسورد حقيقي هنا أبدًا.</div>
+<header class="site"><div class="nav">
+  <a class="brand" href="index.html"><span class="mark">🎧</span><span>Cx with Mohamed<small>CallElite Academy</small></span></a>
+  <nav class="main">
+    <a href="index.html">الرئيسية</a>
+    <a href="learn.html">اتعلم</a>
+    <a href="simulate.html">اشتغل وتدرّب</a>
+    <a href="career.html">المسار الوظيفي</a>
+    <a href="progress.html">تقدّمي و KPIs</a>
+    <a href="plans.html">الخطط</a>
+    <span data-mode-badge></span>
+    <span data-auth-area></span>
+  </nav>
+</div></header>
+
+<section><div class="container">
+  <div class="form-card">
+    <h1>اعمل حسابك التجريبي</h1>
+    <div class="note"><b>حساب تجريبي بس.</b> الاسم والإيميل بيتخزنوا في متصفحك بس (localStorage)، وكلمة السر <b>مش بتتخزن أصلًا</b> ومش بتتبعت لأي مكان. متكتبش باسورد بتستخدمه في أي حساب حقيقي. لما نوصّل Supabase، الحسابات الحقيقية هتبقى هناك بقواعد أمان (Row Level Security) — كل متعلم يشوف صفه بس.</div>
+
+    <div class="card">
+      <h3>حساب جديد (تجريبي)</h3>
+      <form id="register-form">
+        <label for="reg-name">اسمك</label>
+        <input type="text" id="reg-name" autocomplete="name" placeholder="مثال: أحمد محمد">
+        <label for="reg-email">الإيميل</label>
+        <input type="email" id="reg-email" autocomplete="email" placeholder="name@example.com">
+        <label for="reg-pass">كلمة سر تجريبية (متستخدمش الحقيقية)</label>
+        <input type="password" id="reg-pass" autocomplete="new-password" placeholder="أي كلمة سر تجريبية">
+        <p class="small">بالضغط على «اعمل الحساب» انت بتجرّب النموذج بس. مفيش إيميل تأكيد ومفيش دفع.</p>
+        <button class="btn btn-teal" type="submit">اعمل الحساب التجريبي</button>
+        <button class="btn btn-outline" type="button" id="demo-fill">املأ بيانات تجريبية</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>عندك حساب تجريبي؟ ادخل</h3>
+      <form id="login-form">
+        <label for="login-name">اسمك (زي ما سجلته)</label>
+        <input type="text" id="login-name" placeholder="اسمك">
+        <label for="login-pass">كلمة السر التجريبية</label>
+        <input type="password" id="login-pass" autocomplete="current-password" placeholder="كلمة السر التجريبية">
+        <button class="btn btn-navy" type="submit">ادخل</button>
+      </form>
+      <p class="small">نسيت؟ مفيش مشكلة — الحساب التجريبي على جهازك، اعمل واحد جديد بنفس الاسم أو امسح التقدم من صفحة «تقدّمي».</p>
+    </div>
+
+    <p id="auth-msg" class="small" role="status"></p>
+    <p class="small">بعد التسجيل هتروح على صفحة التعلم. تقدمك (الدروس والسيناريوهات) بيتحفظ على جهازك، ولما Supabase يتوصل هيتحفظ على حسابك هناك.</p>
+  </div>
+</div></section>
+
+<footer><div class="container">
+  <h3>Cx with Mohamed — CallElite Academy</h3>
+  <p>نسخة تجريبية v1 — الحسابات تجريبية وعلى جهازك بس. مفيش دفع، ومفيش وعد بوظيفة أو شهادة أو قبول مضمون.</p>
+  <p><a href="index.html">الرئيسية</a> · <a href="learn.html">اتعلم</a> · <a href="simulate.html">اشتغل وتدرّب</a> · <a href="career.html">المسار الوظيفي</a> · <a href="progress.html">تقدّمي و KPIs</a> · <a href="plans.html">الخطط</a></p>
+</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/supabase-config.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
