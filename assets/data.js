@@ -1,12 +1,7 @@
-/* Cx Academy — content data (v1 prototype)
-   Sources (read-only, gathered 2026-12-10):
-   - Notion Starter Kit glossary / KPI tracker / HEARD escalation guide
-     (🎧 حقيبة وكيل الكول سنتر | Call Center Agent Starter Kit)
-   - Notion Dec 8 2026 page (brand, offer, launch plan, CRM)
-   - Perplexity backup: Readiness OS conversation 2026-08-22
-     (4 stages + 4-week curriculum map) and KPI/VOC conversations
-   - Cx paid-video proposal, 22 Nov 2026 (bundle curriculum, free-first path)
-   Nothing here invents a job, a certificate, a salary or a price. */
+/* Cx Academy — content data
+   Glossary, lessons, scenarios, career ladder and learner stages, all in
+   simple Egyptian Arabic for the learner. Nothing here invents a job,
+   a certificate, a salary or a price. */
 window.CX = {
   glossary: [
     {t:"AHT", en:"Average Handle Time", d:"متوسط زمن التعامل مع العميل، من أول الرسالة لحد القفلة. أقل أحسن، بس مش على حساب الجودة."},

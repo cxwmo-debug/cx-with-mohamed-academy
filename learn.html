@@ -8,10 +8,12 @@
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-<div class="demo-bar"><b>نسخة تجريبية v1</b> المحتوى من حقيبة وكيل الكول سنتر (Starter Kit) ومن محادثات Readiness OS — بالمصري المبسط.</div>
+<div class="demo-bar"><b>ابدأ من هنا</b> كل حاجة هنا بالمصري المبسط، والمصطلح الإنجليزي متشرح بين قوسين.</div>
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
 <header class="site"><div class="nav">
-  <a class="brand" href="index.html"><span class="mark">🎧</span><span>Cx with Mohamed<small>CallElite Academy</small></span></a>
-  <nav class="main">
+  <a class="brand" href="index.html"><span class="mark">🎧</span><span>Cx with Mohamed<small>CallElite Academy — أكاديمية الكول سنتر</small></span></a>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="فتح القائمة">☰</button>
+  <nav class="main" id="main-nav" aria-label="التنقل الرئيسي">
     <a href="index.html">الرئيسية</a>
     <a href="learn.html" class="active">اتعلم</a>
     <a href="simulate.html">اشتغل وتدرّب</a>
@@ -23,13 +25,13 @@
   </nav>
 </div></header>
 
-<section><div class="container">
+<section id="main"><div class="container">
   <h1>اتعلم: من المصطلح للمكالمة</h1>
   <p class="lead">كل حاجة هنا بالمصري، والمصطلح الإنجليزي متشرح بين قوسين. امشِ بالترتيب: القاموس الأول، وبعدين المراحل، وبعدين الدروس.</p>
   <p><span class="pill">تقدّمك: <b data-lesson-count>0 / 4 دروس</b></span> <span class="pill"><b data-sim-count>0 سيناريوهات</b></span> <a class="btn btn-teal" style="padding:7px 14px" href="progress.html">شوف لوحتك</a></p>
 
   <h2>مسار Readiness OS — ٤ مراحل</h2>
-  <p>النظام اللي اتصمم في أغسطس ٢٠٢٦: Pre-boarding معجّل يوصّلك لمستوى نهاية أول أسبوع في شركة حقيقية. كل مرحلة ليها بوابة تقييم قبل اللي بعدها، والقياس مستمر مش تقييم نهائي واحد.</p>
+  <p>نظام تجهيز سريع يوصّلك لمستوى نهاية أول أسبوع شغل حقيقي. كل مرحلة ليها بوابة تقييم قبل اللي بعدها، والقياس مستمر مش تقييم نهائي واحد.</p>
   <div class="grid two">
     <div class="card stage"><div class="num-badge">١</div><div><h3>التقييم الأولي (Diagnostic)</h3><p>اختبار قصير يقيس اللغة (عربي/إنجليزي حسب نوع الكول سنتر)، سرعة الكتابة، الاستماع، والتعامل مع الضغط — عشان نحدد نقطة بدايتك.</p><p class="small">الأسبوع ١: أساسيات الاتصال + اللغة + نظرة على الصناعة. المخرج: تعرف تشرح نفسك وتفهم مصطلحات القطاع.</p></div></div>
     <div class="card stage"><div class="num-badge">٢</div><div><h3>البناء المعرفي (Foundational)</h3><p>موديولات عن مصطلحات الصناعة، الالتزام والانضباط، أمان وسرية بيانات العميل، ومعرفة أساسية بمنتجات الشركة المستهدفة.</p><p class="small">الأسبوع ١–٢: المعرفة قبل المهارة — مفيش محاكاة من غير أساس.</p></div></div>
@@ -37,28 +39,33 @@
     <div class="card stage"><div class="num-badge">٤</div><div><h3>المحاكاة والتقييم النهائي (Simulation)</h3><p>مكالمات تجريبية على سكريبتات واقعية (٥–١٠ في اليوم)، مع Disposition Codes و Pause Codes، وبوابة تقييم في نهاية كل أسبوع.</p><p class="small">الأسبوع ٣–٤: محاكاة أنظمة (CRM/Dialer وهمي) + Mock Assessment كامل + Mock Interview. المخرج: جاهز للتقديم فعلًا.</p></div></div>
   </div>
 
-  <h2>دروس باقة تجهيز الخريجين (الأربع دروس المقترحة)</h2>
-  <p class="small">من تقرير العرض المدفوع (٢٢ نوفمبر ٢٠٢٦): دروس قصيرة عملية + ملفات قابلة لإعادة الاستخدام. دي مقترحات للمراجعة، مش محتوى نهائي مباع.</p>
+  <h2>٤ دروس عملية من باقة تجهيز الخريجين</h2>
+  <p class="small">دروس قصيرة عملية، كل درس معاه ورقة عمل تقدر ترجع لها. خلّصهم بالترتيب، وعلّم كل درس كمكتمل لما تخلصه.</p>
   <div id="lessons-list"><p>بيتم تحميل الدروس…</p></div>
 
   <h2>📖 قاموس المصطلحات <span class="small" id="glossary-count"></span></h2>
-  <p>كل المصطلحات اللي هتسمعها في الشغل، متشرحة بالمصري — من حقيبة وكيل الكول سنتر (Starter Kit).</p>
-  <div class="search-box"><input type="text" id="glossary-search" placeholder="دوّر على مصطلح… مثال: AHT أو رضا العميل أو تصعيد"></div>
+  <p>كل المصطلحات اللي هتسمعها في الشغل، متشرحة بالمصري.</p>
+  <div class="search-box"><input type="text" id="glossary-search" aria-label="دوّر في القاموس" placeholder="دوّر على مصطلح… مثال: AHT أو رضا العميل أو تصعيد"><button class="btn btn-outline" type="button" id="glossary-clear">امسح البحث</button></div>
   <div class="gloss" id="glossary-list"><p>بيتم تحميل القاموس…</p></div>
 
   <h2>بنك الجمل الإنجليزي — عينة</h2>
-  <p>من الـ Starter Kit: أكتر من ٤٠ جملة جاهزة لكل موقف في الشات أو الكول. دي عينة منهم، والباقي في الباقة الكاملة.</p>
+  <p>جمل جاهزة لكل موقف في الشات أو الكول. دي عينة، والباقي في الباقة الكاملة.</p>
   <div class="grid two">
     <div class="card"><h3>بداية المكالمة</h3><ul dir="ltr" style="text-align:left"><li>Thank you for calling, my name is [Name]. How can I help you today?</li><li>I'd be happy to look into this for you right away.</li></ul></div>
     <div class="card"><h3>عميل غضبان</h3><ul dir="ltr" style="text-align:left"><li>I completely understand your frustration, and I'm here to fix this with you.</li><li>Let me make sure I have the full picture before we move forward.</li></ul></div>
     <div class="card"><h3>الانتظار (Hold)</h3><ul dir="ltr" style="text-align:left"><li>May I put you on a brief hold for two minutes while I check this for you?</li><li>Thank you for your patience — I'm back with an update.</li></ul></div>
     <div class="card"><h3>قفلة المكالمة</h3><ul dir="ltr" style="text-align:left"><li>Just to confirm, here's what we've done today, and here's what happens next.</li><li>Is there anything else I can help you with today?</li></ul></div>
   </div>
+  <div class="next-step">
+    <h2>خلّصت القاموس والدروس؟ جرّبهم عملي</h2>
+    <p>الخطوة الجاية: سيناريو عميل حقيقي الشكل، بطريقة HEARD، ومعاه ورقة مراجعة ذاتية.</p>
+    <div class="cta-row"><a class="btn btn-teal" href="simulate.html">روح للمحاكاة ←</a></div>
+  </div>
 </div></section>
 
 <footer><div class="container">
   <h3>Cx with Mohamed — CallElite Academy</h3>
-  <p>نسخة تجريبية v1 — المحتوى من Starter Kit ومحادثات Readiness OS. مفيش وعد بوظيفة أو شهادة أو قبول مضمون.</p>
+  <p>المحتوى هنا للتعلم والتجهيز. مفيش وعد بوظيفة أو شهادة أو قبول مضمون.</p>
   <p><a href="index.html">الرئيسية</a> · <a href="learn.html">اتعلم</a> · <a href="simulate.html">اشتغل وتدرّب</a> · <a href="career.html">المسار الوظيفي</a> · <a href="progress.html">تقدّمي و KPIs</a> · <a href="plans.html">الخطط</a></p>
 </div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

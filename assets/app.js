@@ -1,4 +1,4 @@
-/* Cx Academy — demo app logic (v1 prototype, NO backend)
+/* Cx Academy — app logic (demo mode: no backend yet)
    Demo auth: name + email are stored in this browser's localStorage ONLY.
    The password is NEVER stored and NEVER sent anywhere — it is only checked
    locally to open the demo session, and even that check is fake.
@@ -19,7 +19,7 @@
 
   /* ---------- Supabase (optional, placeholder by default) ----------
      Config lives in assets/supabase-config.js (enabled:false, placeholder
-     URL/key). If the owner fills in real values and enables it, the site
+     URL/key). If real values are filled in and it is enabled, the site
      switches to Supabase Auth + tables (see supabase.sql); until then
      everything below falls back to localStorage and the UI says so. */
   var sb = null, sbUid = null;
@@ -57,12 +57,29 @@
     {k:"الحضور", label:"الالتزام (Adherence)", value:"96%", num:96, dir:"higher", target:"جدول الشيفت بتاعك", note:"التزامك بجداول الشيفت والبريكات."}
   ];
 
+  /* ---------- mobile nav ---------- */
+  var navToggle = $(".nav-toggle");
+  if(navToggle){
+    navToggle.addEventListener("click", function(){
+      var open = document.body.classList.toggle("nav-open");
+      navToggle.setAttribute("aria-expanded", open ? "true" : "false");
+      navToggle.setAttribute("aria-label", open ? "إغلاق القائمة" : "فتح القائمة");
+    });
+    $all("nav.main a").forEach(function(a){
+      a.addEventListener("click", function(){
+        document.body.classList.remove("nav-open");
+        navToggle.setAttribute("aria-expanded", "false");
+        navToggle.setAttribute("aria-label", "فتح القائمة");
+      });
+    });
+  }
+
   /* ---------- header auth state ---------- */
   function renderAuth(){
     $all("[data-mode-badge]").forEach(function(el){
       el.innerHTML = sb
-        ? '<span class="tag" style="background:#e6f4ea;color:#1e7d4f">Supabase متصل</span>'
-        : '<span class="tag" style="background:#fdf3d7;color:#7a5200">وضع تجريبي — localStorage</span>';
+        ? '<span class="tag" style="background:#e6f4ea;color:#1e7d4f">حساب حقيقي — متصل</span>'
+        : '<span class="tag" style="background:#fdf3d7;color:#7a5200">حساب تجريبي — على جهازك بس</span>';
     });
     $all("[data-auth-area]").forEach(function(el){
       if(user){
@@ -90,17 +107,17 @@
       if(sb){ // Supabase mode: real account in Supabase Auth (email must be valid; min 6 chars)
         if(!pass || pass.length < 6){ $("#auth-msg").textContent = "كلمة السر لازم ٦ حروف على الأقل."; return; }
         sb.auth.signUp({email:email, password:pass, options:{data:{display_name:name}}}).then(function(res){
-          if(res.error){ $("#auth-msg").textContent = "Supabase: " + res.error.message; return; }
+          if(res.error){ $("#auth-msg").textContent = res.error.message; return; }
           user = {name:name, email:email, demo:false, created:new Date().toISOString().slice(0,10)};
           save(LS_USER, user);
-          $("#auth-msg").textContent = "اتعمل حسابك على Supabase. لو مطلوب تأكيد إيميل، افتحه من إيميلك.";
+          $("#auth-msg").textContent = "اتعمل حسابك. لو مطلوب تأكيد إيميل، افتحه من إيميلك.";
           setTimeout(function(){ location.href="learn.html"; }, 900);
         });
         return;
       }
       user = {name:name, email:email, demo:true, created:new Date().toISOString().slice(0,10)};
       save(LS_USER, user);
-      $("#auth-msg").textContent = "اتعمل حسابك التجريبي على جهازك بس. كلمة السر متخزنتش أصلًا.";
+      $("#auth-msg").textContent = "اتعمل حسابك على جهازك بس. كلمة السر متخزنتش أصلًا.";
       setTimeout(function(){ location.href="learn.html"; }, 700);
     });
     var log = $("#login-form");
@@ -110,19 +127,19 @@
       var pass = $("#login-pass").value;
       if(sb){ // Supabase mode: real sign-in; email is the login name here
         var email = name.indexOf("@") > -1 ? name : "";
-        if(!email || !pass){ $("#auth-msg").textContent = "في وضع Supabase الدخول بالإيميل وكلمة السر."; return; }
+        if(!email || !pass){ $("#auth-msg").textContent = "الدخول هنا بالإيميل وكلمة السر."; return; }
         sb.auth.signInWithPassword({email:email, password:pass}).then(function(res){
-          if(res.error){ $("#auth-msg").textContent = "Supabase: " + res.error.message; return; }
+          if(res.error){ $("#auth-msg").textContent = res.error.message; return; }
           user = {name:(res.data.user.user_metadata && res.data.user.user_metadata.display_name) || email, email:email, demo:false, created:new Date().toISOString().slice(0,10)};
           save(LS_USER, user);
-          $("#auth-msg").textContent = "دخلت بحسابك على Supabase.";
+          $("#auth-msg").textContent = "دخلت بحسابك.";
           setTimeout(function(){ location.href="progress.html"; }, 500);
         });
         return;
       }
       user = {name:name, email:"", demo:true, created:new Date().toISOString().slice(0,10)};
       save(LS_USER, user);
-      $("#auth-msg").textContent = "دخلت بالحساب التجريبي.";
+      $("#auth-msg").textContent = "دخلت بحسابك.";
       setTimeout(function(){ location.href="progress.html"; }, 500);
     });
     var demoBtn = $("#demo-fill");
@@ -184,7 +201,7 @@
   });
   var reset = $("#reset-progress");
   if(reset) reset.addEventListener("click", function(){
-    if(confirm("هتمسح تقدمك التجريبي على جهازك بس؟")){ prog={lessons:[],sims:[],weeks:[]}; save(LS_PROG, prog); renderProgress(); location.reload(); }
+    if(confirm("هتمسح تقدمك المحفوظ على جهازك؟")){ prog={lessons:[],sims:[],weeks:[]}; save(LS_PROG, prog); renderProgress(); location.reload(); }
   });
 
   /* ---------- glossary ---------- */
@@ -202,6 +219,8 @@
       var c = $("#glossary-count"); if(c) c.textContent = list.length + " مصطلح";
     };
     if(q) q.addEventListener("input", paint);
+    var clr = $("#glossary-clear");
+    if(clr && q) clr.addEventListener("click", function(){ q.value = ""; paint(); q.focus(); });
     paint();
   }
 
@@ -249,10 +268,11 @@
       e.preventDefault();
       var notes = $("#ws-notes").value.trim();
       var checked = $all("input[type=checkbox]", ws).filter(function(c){ return c.checked; }).length;
-      $("#ws-result").innerHTML = "<b>اتحفظت ورقة المراجعة على جهازك (تجريبي).</b> علّمت "+checked+" من ٦ نقاط. "
+      $("#ws-result").innerHTML = "<b>اتحفظت ورقة المراجعة على جهازك.</b> علّمت "+checked+" من ٦ نقاط. "
         + (checked>=5 ? "ممتاز — كده المحاكاة كاملة." : checked>=3 ? "كويس — راجع النقط اللي سبتها قبل السيناريو الجاي." : "لسه بدري — ارجع للسيناريو وجاوب نقطة نقطة.")
         + (notes ? "<br>ملاحظتك: "+esc(notes) : "");
       try{ localStorage.setItem("cx_demo_worksheet", JSON.stringify({checked:checked, notes:notes, at:new Date().toISOString()})); }catch(e2){}
+      var wr = $("#ws-result"); if(wr && wr.scrollIntoView) wr.scrollIntoView({behavior:"smooth", block:"nearest"});
       sbSync("simulation_attempts", {scenario_id:["s1","s2","s3"][($("#ws-scenario")?$("#ws-scenario").selectedIndex:0)]||"s1", self_review_score:checked, notes:notes||null});
     });
   }
@@ -273,7 +293,7 @@
         + '<p class="small">'+esc(r.note)+'</p></div>';
     }).join("");
     var tag = $("#kpi-sample-tag");
-    if(tag) tag.textContent = isSample ? "بيانات تجريبية — أرقام عينة للتوضيح بس، مش أرقامك الحقيقية" : "أرقامك اللي دخلتها بنفسك على جهازك (تجريبي)";
+    if(tag) tag.textContent = isSample ? "أرقام عينة للتوضيح بس — مش أرقامك الحقيقية" : "أرقامك اللي دخلتها بنفسك على جهازك";
     var kf = $("#kpi-form");
     if(kf) kf.addEventListener("submit", function(e){
       e.preventDefault();

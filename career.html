@@ -8,10 +8,12 @@
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-<div class="demo-bar"><b>نسخة تجريبية v1</b> السلم ده خريطة طريق للفهم والتجهيز — مش وعد بترقية ولا بوظيفة.</div>
+<div class="demo-bar"><b>خريطة طريقك</b> السلم ده للفهم والتجهيز — مش وعد بترقية ولا بوظيفة.</div>
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
 <header class="site"><div class="nav">
-  <a class="brand" href="index.html"><span class="mark">🎧</span><span>Cx with Mohamed<small>CallElite Academy</small></span></a>
-  <nav class="main">
+  <a class="brand" href="index.html"><span class="mark">🎧</span><span>Cx with Mohamed<small>CallElite Academy — أكاديمية الكول سنتر</small></span></a>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="فتح القائمة">☰</button>
+  <nav class="main" id="main-nav" aria-label="التنقل الرئيسي">
     <a href="index.html">الرئيسية</a>
     <a href="learn.html">اتعلم</a>
     <a href="simulate.html">اشتغل وتدرّب</a>
@@ -23,10 +25,10 @@
   </nav>
 </div></header>
 
-<section><div class="container">
+<section id="main"><div class="container">
   <h1>المسار الوظيفي: من أول مكالمة لحد قائد دولة</h1>
   <p class="lead">دي خريطة كل المستويات جوه شركة التعهيد — الخط الرئيسي من وكيل لحد قائد الدولة، وجنبه مسارين متخصصين موازيين. كل درجة مكتوب فيها: بتعمل إيه فعلًا، محتاج مهارات إيه، أنهي KPIs بتتقاس عليها، وإيه اللي يفتح الدرجة اللي بعدها.</p>
-  <div class="note"><b>مهم:</b> مفيش أسماء شركات أو عملاء على الموقع ده عمدًا — كل الأمثلة قطاعات عامة (اتصالات / تجزئة) من غير أي براند حقيقي. والترقية قرار صاحب الشغل، مش وعد من الأكاديمية: اللي هنا بيجهّزك للخطوة، مش بيضمنها.</div>
+  <div class="note"><b>مهم تعرف:</b> الترقية قرار صاحب الشغل، مش وعد من الأكاديمية. اللي هنا بيجهّزك للخطوة، مش بيضمنها — وكل الأمثلة قطاعات عامة من غير أسماء شركات.</div>
   <p><span class="pill">مستواك التدريبي الحالي: <b data-level-name>مستجد</b></span> <a class="btn btn-teal" style="padding:7px 14px" href="progress.html">شوف لوحتك</a></p>
 
   <h2>الخط الرئيسي — ٩ درجات</h2>
@@ -43,11 +45,17 @@
     <div class="card"><h3>٢ — اثبت أرقامك</h3><p>كل درجة بعد كده بتتفتح بأرقام ثابتة وخبرة مثبتة في الشغل الحقيقي، مش بشهادة تدريب.</p></div>
     <div class="card"><h3>٣ — اختار اتجاهك</h3><p>من وكيل أول: كمّل قيادة على الخط الرئيسي، أو تخصّص في الجودة أو التدريب. الاتجاهين محترمين، والاختيار ليك.</p></div>
   </div>
+
+  <div class="next-step">
+    <h2>ابدأ من أول درجة</h2>
+    <p>السلم بيبدأ بدرس واحد وسيناريو واحد. ارجع لصفحة التعلم وابدأ أول خطوة.</p>
+    <div class="cta-row"><a class="btn btn-teal" href="learn.html">ابدأ أول درس ←</a></div>
+  </div>
 </div></section>
 
 <footer><div class="container">
   <h3>Cx with Mohamed — CallElite Academy</h3>
-  <p>نسخة تجريبية v1 — السلم الوظيفي خريطة طريق للتجهيز بس، مش وعد بترقية أو وظيفة. مفيش أسماء شركات أو عملاء على الموقع.</p>
+  <p>السلم الوظيفي خريطة طريق للتجهيز بس، مش وعد بترقية أو وظيفة. مفيش أسماء شركات أو عملاء على الموقع.</p>
   <p><a href="index.html">الرئيسية</a> · <a href="learn.html">اتعلم</a> · <a href="simulate.html">اشتغل وتدرّب</a> · <a href="career.html">المسار الوظيفي</a> · <a href="progress.html">تقدّمي و KPIs</a> · <a href="plans.html">الخطط</a></p>
 </div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

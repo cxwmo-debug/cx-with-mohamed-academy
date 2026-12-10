@@ -8,10 +8,12 @@
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-<div class="demo-bar"><b>نسخة تجريبية v1</b> السيناريوهات للتدريب بس — العملاء والمواقف أمثلة، مش عملاء حقيقيين.</div>
+<div class="demo-bar"><b>تدريب عملي</b> العملاء والمواقف هنا أمثلة للتدريب، مش عملاء حقيقيين.</div>
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
 <header class="site"><div class="nav">
-  <a class="brand" href="index.html"><span class="mark">🎧</span><span>Cx with Mohamed<small>CallElite Academy</small></span></a>
-  <nav class="main">
+  <a class="brand" href="index.html"><span class="mark">🎧</span><span>Cx with Mohamed<small>CallElite Academy — أكاديمية الكول سنتر</small></span></a>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="فتح القائمة">☰</button>
+  <nav class="main" id="main-nav" aria-label="التنقل الرئيسي">
     <a href="index.html">الرئيسية</a>
     <a href="learn.html">اتعلم</a>
     <a href="simulate.html" class="active">اشتغل وتدرّب</a>
@@ -23,13 +25,13 @@
   </nav>
 </div></header>
 
-<section><div class="container">
+<section id="main"><div class="container">
   <h1>اشتغل وتدرّب: محاكاة قبل الشغل الحقيقي</h1>
   <p class="lead">الصناعة بتعتبر المكالمات التجريبية هي الفيصل بين المتدرب الجاهز وغير الجاهز. القاعدة هنا: سيناريو واحد كل يوم، ومراجعة فورية بعده — مش عشرة سيناريوهات في يوم واحد.</p>
   <p><span class="pill">تقدّمك: <b data-sim-count>0 سيناريوهات</b></span> <span class="pill"><b data-lesson-count>0 / 4 دروس</b></span></p>
 
   <h2>طريقة HEARD — قبل أي سيناريو</h2>
-  <p>من دليل الإسكاليدشن في الـ Starter Kit. احفظ الترتيب ده:</p>
+  <p>احفظ الترتيب ده — هو اللي هتمشي عليه في أي موقف صعب مع عميل:</p>
   <div class="grid four">
     <div class="card"><h3>H — Hear</h3><p>اسمع للآخر من غير ما تقاطع.</p></div>
     <div class="card"><h3>E — Empathize</h3><p>تعاطف بجملة صادقة.</p></div>
@@ -44,7 +46,7 @@
   <div id="scenarios-list"><p>بيتم تحميل السيناريوهات…</p></div>
 
   <h2>📝 ورقة المراجعة الذاتية</h2>
-  <p>دي الـ QA بتاعك لحد ما حد حقيقي يراجعك. املأها بعد كل سيناريو — بتتحفظ على جهازك بس (تجريبي).</p>
+  <p>دي ورقة مراجعتك لنفسك لحد ما حد حقيقي يراجعك. املأها بعد كل سيناريو — بتتحفظ على جهازك بس.</p>
   <div class="card"><form id="worksheet-form">
     <label>السيناريو اللي اتدربت عليه</label>
     <select id="ws-scenario">
@@ -63,13 +65,19 @@
     <button class="btn btn-teal" type="submit">احفظ ورقة المراجعة</button>
   </form><p id="ws-result" role="status"></p></div>
 
-  <h2>بوت التدريب على تطبيق مراسلة — جاي</h2>
-  <p>الخطة من مايو–يونيو ٢٠٢٦: بوت على تطبيق مراسلة يبعت سيناريو عميل نصي أو صوتي، والمتدرب يرد، والتقييم بمعايير ثابتة (نغمة، حل، التزام بالسكريبت). البوت لسه متبناش — السيناريوهات اللي فوق دي نسخة الويب منه لحد ما يتبني.</p>
+  <h2>خلّصت الـ ٣ سيناريوهات؟ ارجع لهم تاني</h2>
+  <p>العميل الغضبان مش بيبقى نفس الشخص مرتين — وانت كمان مش هتبقى نفس الوكيل. ارجع لأي سيناريو بعد أسبوع وجرّب رد مختلف، وراجع نفسك بالورقة من تاني. التكرار هنا هو التدريب الحقيقي.</p>
+
+  <div class="next-step">
+    <h2>شوف تقدمك</h2>
+    <p>كل سيناريو اتدربت عليه بيتسجل في لوحتك — شوف مستواك وخطوتك الجاية على السلم.</p>
+    <div class="cta-row"><a class="btn btn-teal" href="progress.html">شوف لوحتك ←</a></div>
+  </div>
 </div></section>
 
 <footer><div class="container">
   <h3>Cx with Mohamed — CallElite Academy</h3>
-  <p>نسخة تجريبية v1 — سيناريوهات تدريب بس، مش عملاء حقيقيين. مفيش وعد بوظيفة أو شهادة أو قبول مضمون.</p>
+  <p>سيناريوهات تدريب بس، مش عملاء حقيقيين. مفيش وعد بوظيفة أو شهادة أو قبول مضمون.</p>
   <p><a href="index.html">الرئيسية</a> · <a href="learn.html">اتعلم</a> · <a href="simulate.html">اشتغل وتدرّب</a>
     <a href="career.html">المسار الوظيفي</a> · <a href="progress.html">تقدّمي و KPIs</a> · <a href="plans.html">الخطط</a></p>
 </div></footer>
