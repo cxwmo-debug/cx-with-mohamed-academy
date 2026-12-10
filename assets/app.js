@@ -96,7 +96,7 @@
     $all("[data-logout]").forEach(function(b){ b.addEventListener("click", function(){
       if(sb){ sb.auth.signOut().then(function(){}, function(){}); }
       localStorage.removeItem(LS_USER); location.reload(); }); });
-    $all("[data-user-name]").forEach(function(el){ el.textContent = user ? user.name : "ضيف"; });
+    $all("[data-user-name]").forEach(function(el){ el.textContent = user ? ("لوحتك يا " + user.name) : "لوحة تقدمك"; });
   }
 
   /* ---------- auth page ---------- */
