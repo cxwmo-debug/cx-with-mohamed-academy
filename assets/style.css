@@ -173,6 +173,29 @@ summary{cursor:pointer;font-weight:800;color:var(--navy)}
 .progress-line{height:12px;background:#e6ecef;border-radius:99px;overflow:hidden}
 .progress-line > span{display:block;height:100%;background:var(--teal)}
 
+/* Achievements */
+.ach .ach-icon{font-size:34px;line-height:1;margin-bottom:6px}
+.ach.locked{opacity:.62;background:#f4f6f7}
+.ach.locked h3{color:var(--muted)}
+.ach h3{margin:4px 0 6px}
+
+/* Shareable win card */
+.share-card{background:linear-gradient(160deg,var(--navy),var(--navy-deep) 60%,#0f4a48);color:#fff;
+  border-radius:var(--radius);border:3px solid var(--amber);padding:30px 24px;text-align:center;
+  max-width:520px;margin:0 auto}
+.share-card-mark{font-size:44px;line-height:1}
+.share-card-ach{font-size:30px;font-weight:800;color:#fff;margin:10px 0 4px}
+.share-card-user{color:#dcebf0;font-size:17px}
+.share-card-date{color:#9db8c4;font-size:14px;margin-top:6px}
+.share-card-foot{color:#ffe1a0;font-size:14px;font-weight:700;margin-top:18px}
+
+/* Admin dashboard */
+.admin-link{color:#ffe1a0 !important;font-weight:800}
+.admin-link:hover{background:#ffffff22 !important;color:#fff !important}
+.kpi-value{font-size:34px;font-weight:800;color:var(--navy);line-height:1.1;margin:.2em 0}
+.table-wrap{overflow-x:auto;margin:12px 0}
+.table-wrap table{min-width:640px}
+
 /* Phones */
 @media(max-width:719px){
   body{font-size:16px}
@@ -193,4 +216,5 @@ summary{cursor:pointer;font-weight:800;color:var(--navy)}
   .search-box .btn{width:100%}
   .kpi .value{font-size:28px}
   .stage{flex-direction:row}
+  .share-card-ach{font-size:24px}
 }

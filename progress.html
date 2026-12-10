@@ -20,6 +20,8 @@
     <a href="career.html">المسار الوظيفي</a>
     <a href="progress.html" class="active">تقدّمي و KPIs</a>
     <a href="plans.html">الخطط</a>
+    <a href="refer.html">ادعُ صحابك واكسب</a>
+    <span data-admin-link></span>
     <span data-mode-badge></span>
     <span data-auth-area></span>
   </nav>
@@ -42,6 +44,26 @@
     <h3>الخطوة الجاية على السلم</h3>
     <p data-next-level>ابدأ من الدرس الأول في صفحة «اتعلم».</p>
     <p><a class="btn btn-navy" href="career.html">شوف السلم الوظيفي الكامل — لحد قائد الدولة ←</a></p>
+  </div>
+
+  <h2>🏆 إنجازاتك</h2>
+  <p class="small">كل إنجاز هنا وراه حاجة عملتها فعلًا — مش مجرد صورة. والإنجاز اللي اتفتح تقدر تشاركه مع صحابك.</p>
+  <div class="grid three" id="achievements-list"><p>بيتم تحميل إنجازاتك…</p></div>
+
+  <div class="card hidden" id="share-card-wrap">
+    <h3>شارك إنجازك</h3>
+    <div class="share-card" id="share-card">
+      <div class="share-card-mark">🎧</div>
+      <div class="share-card-ach" id="share-ach-name">—</div>
+      <div class="share-card-user"><span id="share-user-name">—</span> · <span id="share-user-level">—</span></div>
+      <div class="share-card-date" id="share-ach-date">—</div>
+      <div class="share-card-foot">Cx with Mohamed — CallElite Academy</div>
+    </div>
+    <p><button class="btn btn-teal" type="button" id="share-win">شارك</button>
+    <button class="btn btn-navy" type="button" id="share-copy">انسخ الرابط</button>
+    <button class="btn btn-outline" type="button" id="share-download">حمّل كصورة</button>
+    <span id="share-msg" class="small" role="status"></span></p>
+    <p class="small">المشاركة بتقول إنك خلّصت الإنجاز ده فعلًا — من غير أي وعد بوظيفة أو شهادة.</p>
   </div>
 
   <h2>مسار الترقية — السلم الكامل</h2>
@@ -80,14 +102,14 @@
   <div class="next-step">
     <h2>كمّل من مكان ما وقفت</h2>
     <p>درسك الجاي أو سيناريو جديد — خطوة صغيرة كل يوم هي اللي بتبني الأرقام.</p>
-    <div class="cta-row"><a class="btn btn-teal" href="learn.html">كمّل التعلم ←</a> <a class="btn btn-navy" href="simulate.html">اعمل سيناريو ←</a></div>
+    <div class="cta-row"><a class="btn btn-teal" href="learn.html">كمّل التعلم ←</a> <a class="btn btn-navy" href="simulate.html">اعمل سيناريو ←</a> <a class="btn btn-gold" href="refer.html">ادعُ صحابك واكسب رصيد ←</a></div>
   </div>
 </div></section>
 
 <footer><div class="container">
   <h3>Cx with Mohamed — CallElite Academy</h3>
   <p>الأرقام هنا عينة للتوضيح بس. مفيش وعد بوظيفة أو شهادة أو قبول مضمون.</p>
-  <p><a href="index.html">الرئيسية</a> · <a href="learn.html">اتعلم</a> · <a href="simulate.html">اشتغل وتدرّب</a> · <a href="career.html">المسار الوظيفي</a> · <a href="progress.html">تقدّمي و KPIs</a> · <a href="plans.html">الخطط</a></p>
+  <p><a href="index.html">الرئيسية</a> · <a href="learn.html">اتعلم</a> · <a href="simulate.html">اشتغل وتدرّب</a> · <a href="career.html">المسار الوظيفي</a> · <a href="progress.html">تقدّمي و KPIs</a> · <a href="plans.html">الخطط</a> · <a href="refer.html">ادعُ صحابك واكسب</a></p>
 </div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/supabase-config.js"></script>

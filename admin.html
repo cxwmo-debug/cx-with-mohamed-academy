@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة الإدارة — Cx with Mohamed</title>
+<meta name="description" content="لوحة إدارة أكاديمية Cx: المتدربين، التقدم، الدعوات، والرصيد. للمدير بس.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="demo-bar"><b>لوحة الإدارة</b> الصفحة دي للمدير بس — الأرقام اللي شايفها عينة تجريبية لحد ما الحسابات الحقيقية تتوصّل.</div>
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+<header class="site"><div class="nav">
+  <a class="brand" href="index.html"><span class="mark">🎧</span><span>Cx with Mohamed<small>CallElite Academy — أكاديمية الكول سنتر</small></span></a>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="فتح القائمة">☰</button>
+  <nav class="main" id="main-nav" aria-label="التنقل الرئيسي">
+    <a href="index.html">الرئيسية</a>
+    <a href="learn.html">اتعلم</a>
+    <a href="simulate.html">اشتغل وتدرّب</a>
+    <a href="career.html">المسار الوظيفي</a>
+    <a href="progress.html">تقدّمي و KPIs</a>
+    <a href="plans.html">الخطط</a>
+    <a href="refer.html">ادعُ صحابك واكسب</a>
+    <span data-admin-link></span>
+    <span data-mode-badge></span>
+    <span data-auth-area></span>
+  </nav>
+</div></header>
+
+<section id="main"><div class="container">
+  <h1>لوحة الإدارة</h1>
+  <p class="lead">دي أداة إدارتك يا محمد: المتدربين، تقدمهم، الدعوات، والرصيد. الأرقام اللي تحت عينة تجريبية للعرض بس، لحد ما الحسابات الحقيقية تتوصّل بـ Supabase.</p>
+
+  <div id="admin-guard" class="card">
+    <h3>الصفحة دي للمدير بس</h3>
+    <p>لوحة الإدارة مفتوحة لحساب مدير الأكاديمية بس. لو انت مدير الأكاديمية، ادخل بحساب المدير التجريبي من صفحة الدخول. ولو انت متدرب، مكانك في <a href="learn.html">صفحة التعلم</a>.</p>
+    <p><a class="btn btn-navy" href="auth.html">روح لصفحة الدخول ←</a> <a class="btn btn-teal" href="learn.html">ابدأ التعلم ←</a></p>
+  </div>
+
+  <div id="admin-dash" class="hidden">
+    <h2>نظرة سريعة</h2>
+    <div class="grid four" id="admin-totals">
+      <div class="card"><h3>المتدربين</h3><p class="kpi-value" data-admin-total="learners">—</p></div>
+      <div class="card"><h3>دروس مكتملة</h3><p class="kpi-value" data-admin-total="lessons">—</p></div>
+      <div class="card"><h3>سيناريوهات اتعملت</h3><p class="kpi-value" data-admin-total="sims">—</p></div>
+      <div class="card"><h3>دعوات محسوبة</h3><p class="kpi-value" data-admin-total="referrals">—</p></div>
+      <div class="card"><h3>رصيد اتمنح</h3><p class="kpi-value" data-admin-total="credits">—</p><p class="small">كريديت للباقة، مش فلوس</p></div>
+    </div>
+
+    <h2>المتدربين</h2>
+    <p class="small">جدول المتدربين: مستواهم، دروسهم، سيناريوهاتهم، آخر نشاط، دعواتهم، ورصيدهم. دي بيانات تجريبية للعرض في الوضع التجريبي.</p>
+    <div class="table-wrap"><table id="admin-learners">
+      <thead><tr><th>الاسم</th><th>المستوى</th><th>دروس</th><th>سيناريوهات</th><th>آخر نشاط</th><th>دعوات محسوبة</th><th>رصيد</th></tr></thead>
+      <tbody><tr><td colspan="7">بيتم تحميل المتدربين…</td></tr></tbody>
+    </table></div>
+
+    <h2>الدعوات — آخر النشاط</h2>
+    <p class="small">الدعوة بتتحسب لما المدعو يسجّل ويخلّص الدرس الأول. الحالات: «سجّل بس» لسه مخلّصش الدرس الأول، «خلّص الدرس الأول» جاهزة للحساب، «اتحسبت» ونزل الرصيد.</p>
+    <div id="admin-referrals"><p>بيتم تحميل الدعوات…</p></div>
+
+    <div class="card">
+      <h3>عشان الأرقام دي تبقى حقيقية</h3>
+      <ul>
+        <li>شغّل ملف <b>supabase-referrals.sql</b> في الـ SQL Editor في Supabase (جداول الدعوات والرصيد + عمود الدور وكود الدعوة).</li>
+        <li>حط المفتاح العام (Publishable) في <b>assets/supabase-config.js</b> وخلّي <b>enabled: true</b>.</li>
+        <li>اعمل حسابك انت كمدير: سجّل بحسابك عادي، وبعدين في الـ SQL Editor نفّذ: <code dir="ltr">update profiles set role='admin' where email='&lt;إيميلك&gt;';</code></li>
+        <li>بعد كده اللوحة دي هتقرأ من الجداول الحقيقية بدل العينة التجريبية.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="next-step">
+    <h2>ارجع للتعلم</h2>
+    <p>اللوحة دي للإدارة، بس التعلم هو الشغل الأساسي.</p>
+    <div class="cta-row"><a class="btn btn-teal" href="learn.html">صفحة التعلم ←</a> <a class="btn btn-navy" href="index.html">الرئيسية ←</a></div>
+  </div>
+</div></section>
+
+<footer><div class="container">
+  <h3>Cx with Mohamed — CallElite Academy</h3>
+  <p>لوحة إدارة — للمدير بس. الأرقام هنا عينة تجريبية لحد ما الحسابات الحقيقية تتوصّل.</p>
+  <p><a href="index.html">الرئيسية</a> · <a href="learn.html">اتعلم</a> · <a href="simulate.html">اشتغل وتدرّب</a> · <a href="career.html">المسار الوظيفي</a> · <a href="progress.html">تقدّمي و KPIs</a> · <a href="plans.html">الخطط</a> · <a href="refer.html">ادعُ صحابك واكسب</a></p>
+</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/supabase-config.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

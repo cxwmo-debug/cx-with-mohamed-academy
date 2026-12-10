@@ -1,6 +1,6 @@
-# Cx / CallElite Academy — v1 prototype website
+# Cx / CallElite Academy — website
 
-**Status: working demo prototype, local only. NOT live, NOT pushed to GitHub yet.**
+**Status: live on GitHub Pages at https://cxwmo-debug.github.io/cx-with-mohamed-academy/ — repo `cxwmo-debug/cx-with-mohamed-academy`, branch `main`. Demo mode (localStorage) until the Supabase publishable key is pasted into `assets/supabase-config.js`.**
 
 A static Arabic RTL (Egyptian Arabic) learning platform for new graduates in
 Egypt preparing for their first call-centre / outsourcing job. Built from the
@@ -34,6 +34,27 @@ real content already written in the project — not invented copy.
 - **Plans** (`plans.html`) — free library first, then the one-time
   graduate-readiness bundle as the recommended first paid offer, membership
   only later. **No prices are shown** (none agreed) and **no checkout**.
+- **Referrals — invite friends, earn credit** (`refer.html`) — the
+  learner's personal referral code + invite link (copy / share), the rules
+  (a referral counts when the friend registers AND finishes Lesson 1),
+  tiers (1 counted = 25 credits, 3 = 100, 5 = 200 + "سفير مميز" badge),
+  credit balance + ledger, and the invited-friends list with statuses.
+  Credits are site credit toward the bundle only — NOT cash, never
+  withdrawable. Demo mode stores everything in localStorage; Supabase
+  mode uses `referrals` + `credit_ledger` (see `supabase-referrals.sql`).
+- **Achievements** (on `progress.html`) — badges for real completed
+  actions only: first lesson, all 4 lessons, all 3 scenarios, first
+  counted referral, reaching the first ladder rung, 7-day practice streak.
+  Locked ones show greyed out with what unlocks them. Every unlocked
+  achievement has a shareable win card (learner's name, level, date) with
+  share / copy-link / download-as-image.
+- **Admin dashboard** (`admin.html`) — owner-only. Demo admin login from
+  `auth.html` ("دخول تجريبي كمدير الأكاديمية", no password). Shows totals
+  (learners, lessons, simulations, referrals, credits granted), a learners
+  table, and a referrals overview. Non-admins see a friendly guard page.
+  In Supabase mode it reads the real tables (admins read all rows via
+  RLS); the admin role is set with one SQL UPDATE (see
+  `supabase-referrals.sql`).
 
 ## Content sources (where it came from)
 
@@ -70,21 +91,29 @@ python3 -m http.server 8000
 It also works by opening `index.html` directly from disk (no build step,
 no external requests except the optional Supabase CDN, which fails safe).
 
-## Supabase (database + backend) — ready, not yet connected
+## Supabase (database + backend) — project exists, site still in demo mode
 
-There is **no Cx Supabase project yet** — a new project
-(`cx-with-mohamed-academy`, free tier, region eu-central-1 Frankfurt) is
-being created separately. **No real URL or key is in this repo.**
+The Supabase project `cx-with-mohamed-academy` exists (eu-central-1,
+Free plan) with the 5 base tables created live. The site still runs in
+demo mode because `assets/supabase-config.js` has a placeholder key.
 
-- `assets/supabase-config.js` — placeholder `PROJECT_URL` + `ANON_KEY`,
-  `enabled: false`. To activate: create the project, run `supabase.sql`,
-  enable Email auth, paste the real URL + **anon key only** (never the
-  service_role key), set `enabled: true`.
-- `supabase.sql` — tables + Row Level Security: `profiles`,
+- `assets/supabase-config.js` — placeholder `ANON_KEY`,
+  `enabled: false`. To activate: paste the real **publishable key**
+  (never the secret key), set `enabled: true`.
+- `supabase.sql` — base tables + RLS: `profiles`,
   `lesson_progress`, `kpi_records`, `simulation_attempts`, `levels`
-  (9 main rungs + 2 side-tracks). RLS: every learner sees **only their
-  own rows** (`auth.uid() = user_id`); `levels` is readable by any
-  signed-in learner.
+  (9 main rungs + 2 side-tracks), **plus** the referral/credit/admin
+  additions (same content as `supabase-referrals.sql`). RLS: every
+  learner sees **only their own rows** (`auth.uid() = user_id`);
+  `levels` is readable by any signed-in learner.
+- `supabase-referrals.sql` — migration 2 (run this in the SQL Editor):
+  `role` + `referral_code` + `referred_by_code` on `profiles`,
+  `referrals` (status registered / lesson1_done / credited),
+  `credit_ledger`, `credit_balances` view, `is_admin()` helper,
+  `claim_referral()` function, and a trigger that awards credits when
+  a referred learner finishes Lesson 1. Admins read all rows; learners
+  read only their own. To make a real admin: sign up, then run
+  `update profiles set role='admin' where email='YOUR-EMAIL';`.
 - The header shows the active mode: `وضع تجريبي — localStorage` or
   `Supabase متصل`. Until keys are added, the site runs 100% on the
   localStorage demo fallback. When connected, sign-up/sign-in go through
@@ -94,23 +123,16 @@ being created separately. **No real URL or key is in this repo.**
 **Keys needed later:** Supabase Project URL + anon public key (from the new
 project's Settings → API). Nothing else. No payment keys in this repo.
 
-## Push to GitHub — repo `cx-with-mohamed-academy`
+## Push to GitHub — repo `cx-with-mohamed-academy` (live)
 
-The GitHub App cannot create repositories (creation failed with 403
-"Resource not accessible by integration"). **The user must create the repo
-first** on GitHub (empty, no README), then:
-
-```bash
-cd ~/workspace/cx-academy-site
-git init
-git add .
-git commit -m "Cx Academy v1 prototype (demo, Supabase-ready)"
-git branch -M main
-git remote add origin https://github.com/cxwmo-debug/cx-with-mohamed-academy.git
-git push -u origin main
-```
-
-(Or push the folder's contents from Muse once the empty repo exists.)
+The repo already exists at https://github.com/cxwmo-debug/cx-with-mohamed-academy
+(public, `main`) and the site is deployed on GitHub Pages. Pushes go through
+the Muse GitHub connector (`push-files` snapshot: UTF-8 text files only, no
+binaries — the two `.webp` images are uploaded through the GitHub web UI).
+A sync record lives at `../cx-academy-site.muse-github-snapshot-sync.json`
+next to the site folder; re-check the branch head before pushing and update
+the record after a confirmed push. See
+`/opt/hatch/connectors/github/references/snapshot-push.md` for the procedure.
 
 ### Hosting note — read before publishing
 
@@ -131,17 +153,19 @@ git push -u origin main
 See `IMAGES-NEEDED.md` — all visuals in v1 are CSS/SVG/placeholders.
 No external images were used.
 
-## What is NOT in v1 (next steps)
+## What is NOT done yet (next steps)
 
-1. Create the empty GitHub repo `cx-with-mohamed-academy` and push (above).
-2. Finish creating the Supabase project, run `supabase.sql`, paste keys
-   into `assets/supabase-config.js`, set `enabled: true`, test sign-up.
-3. Real video lessons + downloadable bundle files (CV template, worksheet,
+1. Run `supabase-referrals.sql` in the Supabase SQL Editor, paste the
+   publishable key into `assets/supabase-config.js`, set `enabled: true`,
+   test sign-up + a referral end to end, and make the owner's account an
+   admin (`update profiles set role='admin' ...`).
+2. Real video lessons + downloadable bundle files (CV template, worksheet,
    interview planner, checklist) — currently described, not yet produced.
-4. Decide the first paid offer (bundle vs Late Shift book companion), price,
+3. Decide the first paid offer (bundle vs Late Shift book companion), price,
    access period, payment provider — then add a real checkout (hosted,
-   verified webhooks) on commercial hosting.
-5. Messaging-app training bot (planned May–Jun 2026, not built) — the web
+   verified webhooks) on commercial hosting. Credits already map to the
+   bundle only.
+4. Messaging-app training bot (planned May–Jun 2026, not built) — the web
    scenarios here are its interim version.
-6. Replace image placeholders with the real founder photo, book cover, and
+5. Replace image placeholders with the real founder photo, book cover, and
    classroom/headset photos (see `IMAGES-NEEDED.md`).

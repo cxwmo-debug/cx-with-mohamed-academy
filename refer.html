@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ادعُ صحابك واكسب رصيد — Cx with Mohamed</title>
+<meta name="description" content="ادعُ صحابك لأكاديمية Cx: كل صاحب يسجّل ويخلّص الدرس الأول، تاخد رصيد للباقة. الرصيد مش فلوس ومش بيتسحب.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="demo-bar"><b>ادعُ صحابك</b> الرصيد كريديت للباقة بس — مش فلوس، ومش بيتسحب.</div>
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+<header class="site"><div class="nav">
+  <a class="brand" href="index.html"><span class="mark">🎧</span><span>Cx with Mohamed<small>CallElite Academy — أكاديمية الكول سنتر</small></span></a>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="فتح القائمة">☰</button>
+  <nav class="main" id="main-nav" aria-label="التنقل الرئيسي">
+    <a href="index.html">الرئيسية</a>
+    <a href="learn.html">اتعلم</a>
+    <a href="simulate.html">اشتغل وتدرّب</a>
+    <a href="career.html">المسار الوظيفي</a>
+    <a href="progress.html">تقدّمي و KPIs</a>
+    <a href="plans.html">الخطط</a>
+    <a href="refer.html" class="active">ادعُ صحابك واكسب</a>
+    <span data-admin-link></span>
+    <span data-mode-badge></span>
+    <span data-auth-area></span>
+  </nav>
+</div></header>
+
+<section id="main"><div class="container">
+  <h1>ادعُ صحابك واكسب رصيد</h1>
+  <p class="lead">صحابك اللي بيدوّروا على أول وظيفة كول سنتر زيك بالظبط. ابعتلهم رابط دعوتك — وكل واحد يسجّل ويخلّص الدرس الأول، رصيدك بيزيد.</p>
+
+  <div class="grid three">
+    <div class="card"><div class="num-badge">١</div><h3>انسخ رابط دعوتك</h3><p>رابطك الشخصي تحت. ابعته لصحابك — هو اللي بيربط تسجيلهم بيك.</p></div>
+    <div class="card"><div class="num-badge">٢</div><h3>صاحبك يسجّل ويخلّص الدرس الأول</h3><p>الدعوة بتتحسب لما صاحبك يعمل حساب <b>ويخلّص الدرس الأول</b>. التسجيل لوحده مش كفاية.</p></div>
+    <div class="card"><div class="num-badge">٣</div><h3>تاخد رصيدك</h3><p>أول ما الدرس الأول يخلص عند صاحبك، الرصيد بينزل في حسابك على طول، وتشوفه هنا.</p></div>
+  </div>
+
+  <div class="card">
+    <h3>رابط دعوتك الشخصي</h3>
+    <p class="small">الكود ده بتاعك انت بس — أي حد يسجّل بيه بيتسجّل كدعوة منك.</p>
+    <p>كودك: <b id="ref-code" dir="ltr">…</b></p>
+    <p><input type="text" id="ref-link" dir="ltr" readonly value="…"></p>
+    <p><button class="btn btn-teal" type="button" id="ref-copy">انسخ الرابط</button>
+    <button class="btn btn-navy" type="button" id="ref-share">شارك الرابط</button>
+    <span id="ref-msg" class="small" role="status"></span></p>
+    <p class="small">من غير حساب؟ <a href="auth.html">اعمل حسابك الأول</a> — رابط الدعوة بيظهر بعد التسجيل.</p>
+    <p class="small"><b>جرّب بنفسك:</b> افتح رابط دعوتك وسجّل حساب جديد من نفس المتصفح — كود الدعوة هيتكتب لوحده في استمارة التسجيل، وصاحبك (انت) هتشوفه في الليستة تحت.</p>
+  </div>
+
+  <div class="grid two">
+    <div class="card">
+      <h3>رصيدك: <span id="credits-balance">0</span> كريديت</h3>
+      <p class="small">الرصيد ده رصيد موقع بس: بيتخصم من باقة تجهيز الخريجين لما تتفتح. مش فلوس، ومش بيتسحب، ومش بيتبدل بحاجة تانية.</p>
+      <div id="credits-ledger"><p class="small">لسه مفيش رصيد — ابعت رابط دعوتك لأول صاحب.</p></div>
+    </div>
+    <div class="card">
+      <h3>الشرايح — كل ما تدعو أكتر، رصيدك يكبر</h3>
+      <table>
+        <tr><th>دعوات محسوبة</th><th>رصيدك الكلي</th><th>زيادة</th></tr>
+        <tr><td><b>١</b></td><td><b>٢٥</b> كريديت</td><td>شارة «سفير Cx»</td></tr>
+        <tr><td><b>٣</b></td><td><b>١٠٠</b> كريديت</td><td>—</td></tr>
+        <tr><td><b>٥</b></td><td><b>٢٠٠</b> كريديت</td><td>شارة «سفير مميز»</td></tr>
+      </table>
+      <p class="small">الدعوة بتتحسب لما صاحبك يسجّل <b>ويخلّص الدرس الأول</b>. دعوة واحدة محسوبة = ٢٥ كريديت، والتالتة بتوصّلك لـ ١٠٠، والخامسة بتوصّلك لـ ٢٠٠ + شارة «سفير مميز».</p>
+    </div>
+  </div>
+
+  <h2>صحابك اللي دعوتهم</h2>
+  <div id="invited-list"><p>لسه مدعوتش حد — ابعت رابطك لأول صاحب.</p></div>
+
+  <div class="honest"><b>قواعد واضحة:</b> الدعوة بتتحسب لما صاحبك يسجّل ويخلّص الدرس الأول — مش بالتسجيل بس. الرصيد كريديت للباقة بس: مش فلوس، ومش بيتسحب، ومش بيتبدل. مفيش وعد بوظيفة أو شهادة أو قبول مضمون — لا ليك ولا لصحابك. وكل إنجاز تقدر تشاركه من <a href="progress.html">لوحتك</a>.</div>
+
+  <div class="next-step">
+    <h2>كمّل تجهيزك وانت بتدعو</h2>
+    <p>الدعوة بتكبّر رصيدك، بس التجهيز هو اللي بيجيب الشغل: درس جديد أو سيناريو جديد كل يوم.</p>
+    <div class="cta-row"><a class="btn btn-teal" href="learn.html">كمّل التعلم ←</a> <a class="btn btn-navy" href="progress.html">شوف لوحتك وإنجازاتك ←</a></div>
+  </div>
+</div></section>
+
+<footer><div class="container">
+  <h3>Cx with Mohamed — CallElite Academy</h3>
+  <p>الرصيد كريديت للباقة بس — مش فلوس ومش بيتسحب. مفيش وعد بوظيفة أو شهادة أو قبول مضمون.</p>
+  <p><a href="index.html">الرئيسية</a> · <a href="learn.html">اتعلم</a> · <a href="simulate.html">اشتغل وتدرّب</a> · <a href="career.html">المسار الوظيفي</a> · <a href="progress.html">تقدّمي و KPIs</a> · <a href="plans.html">الخطط</a> · <a href="refer.html">ادعُ صحابك واكسب</a></p>
+</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/supabase-config.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

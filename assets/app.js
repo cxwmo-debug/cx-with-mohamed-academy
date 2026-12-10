@@ -76,6 +76,9 @@
 
   /* ---------- header auth state ---------- */
   function renderAuth(){
+    $all("[data-admin-link]").forEach(function(el){
+      el.innerHTML = isAdmin() ? '<a href="admin.html" class="admin-link">الإدارة</a>' : "";
+    });
     $all("[data-mode-badge]").forEach(function(el){
       el.innerHTML = sb
         ? '<span class="tag" style="background:#e6f4ea;color:#1e7d4f">حساب حقيقي — متصل</span>'
@@ -83,7 +86,7 @@
     });
     $all("[data-auth-area]").forEach(function(el){
       if(user){
-        el.innerHTML = '<span>أهلًا، <b>'+esc(user.name)+'</b> <span class="tag free">حساب تجريبي</span></span> '
+        el.innerHTML = '<span>أهلًا، <b>'+esc(user.name)+'</b> ' + (user.role==="admin" ? '<span class="tag paid">مدير</span> ' : '<span class="tag free">حساب تجريبي</span> ') + '</span> '
           + '<a class="btn btn-teal" style="padding:7px 14px" href="progress.html">لوحتي</a> '
           + '<button class="btn btn-outline" style="padding:7px 14px" data-logout>خروج</button>';
       } else {
@@ -103,20 +106,24 @@
       e.preventDefault();
       var name = $("#reg-name").value.trim(), email = $("#reg-email").value.trim(),
           pass = $("#reg-pass").value;
+      var refCode = $("#reg-ref") ? $("#reg-ref").value.trim().toUpperCase() : "";
       if(!name || !email){ $("#auth-msg").textContent = "اكتب اسمك وإيميلك الأول."; return; }
       if(sb){ // Supabase mode: real account in Supabase Auth (email must be valid; min 6 chars)
         if(!pass || pass.length < 6){ $("#auth-msg").textContent = "كلمة السر لازم ٦ حروف على الأقل."; return; }
         sb.auth.signUp({email:email, password:pass, options:{data:{display_name:name}}}).then(function(res){
           if(res.error){ $("#auth-msg").textContent = res.error.message; return; }
-          user = {name:name, email:email, demo:false, created:new Date().toISOString().slice(0,10)};
-          save(LS_USER, user);
+          user = {name:name, email:email, role:"learner", referredBy:refCode||null, demo:false, created:todayISO()};
+          save(LS_USER, user); saveAccount(user);
+          if(refCode) sb.rpc("claim_referral", {p_code:refCode, p_friend_name:name}).then(function(){}, function(){});
           $("#auth-msg").textContent = "اتعمل حسابك. لو مطلوب تأكيد إيميل، افتحه من إيميلك.";
           setTimeout(function(){ location.href="learn.html"; }, 900);
         });
         return;
       }
-      user = {name:name, email:email, demo:true, created:new Date().toISOString().slice(0,10)};
-      save(LS_USER, user);
+      user = {name:name, email:email, role:"learner", referredBy:refCode||null, demo:true, created:todayISO()};
+      save(LS_USER, user); saveAccount(user);
+      if(refCode) claimReferral(refCode, name);
+      if(window.__CX_SEED_DEMO) seedDemoData();
       $("#auth-msg").textContent = "اتعمل حسابك على جهازك بس. كلمة السر متخزنتش أصلًا.";
       setTimeout(function(){ location.href="learn.html"; }, 700);
     });
@@ -137,14 +144,32 @@
         });
         return;
       }
-      user = {name:name, email:"", demo:true, created:new Date().toISOString().slice(0,10)};
-      save(LS_USER, user);
+      var saved = loadAccounts()[name];
+      user = saved || {name:name, email:"", role:"learner", demo:true, created:todayISO()};
+      if(!user.role) user.role = "learner";
+      save(LS_USER, user); saveAccount(user);
       $("#auth-msg").textContent = "دخلت بحسابك.";
-      setTimeout(function(){ location.href="progress.html"; }, 500);
+      setTimeout(function(){ location.href = (user.role==="admin" ? "admin.html" : "progress.html"); }, 500);
     });
     var demoBtn = $("#demo-fill");
     if(demoBtn) demoBtn.addEventListener("click", function(){
+      window.__CX_SEED_DEMO = true;
       $("#reg-name").value = "متدرب تجريبي"; $("#reg-email").value = "demo@cx-academy.test";
+      $("#auth-msg").textContent = "دي بيانات تجريبية جاهزة — دوس «اعمل حسابي» وهتلاقي تقدم ودعوات ورصيد للعرض.";
+    });
+    /* Referral code from an invite link (?ref=CX-XXXX) pre-fills the field. */
+    try{
+      var refParam = new URLSearchParams(location.search).get("ref");
+      var refInput = $("#reg-ref");
+      if(refParam && refInput){ refInput.value = refParam.toUpperCase(); }
+    }catch(e){}
+    /* Demo admin login: clearly labelled, localStorage only, no password. */
+    var adminBtn = $("#demo-admin");
+    if(adminBtn) adminBtn.addEventListener("click", function(){
+      user = {name:"مدير الأكاديمية", email:"admin@cx-academy.test", role:"admin", demo:true, created:todayISO()};
+      save(LS_USER, user); saveAccount(user);
+      $("#auth-msg").textContent = "دخلت كمدير تجريبي — دي لوحة إدارة بأرقام عينة للعرض.";
+      setTimeout(function(){ location.href="admin.html"; }, 500);
     });
   }
 
@@ -179,13 +204,20 @@
   }
   function markLesson(n, btn){
     if(prog.lessons.indexOf(n)===-1) prog.lessons.push(n);
-    save(LS_PROG, prog); renderProgress(); renderLadder();
+    save(LS_PROG, prog);
+    markDate("lesson:"+n); recordActivity();
+    if(n===1 && !sb) onLesson1Done();
+    if(level()>=3) markDate("level:3");
+    renderProgress(); renderLadder(); renderAchievements();
     sbSync("lesson_progress", {lesson_no:n});
     if(btn){ btn.disabled = true; btn.textContent = "✓ خلّصته"; }
   }
   function markSim(id, btn){
     if(prog.sims.indexOf(id)===-1) prog.sims.push(id);
-    save(LS_PROG, prog); renderProgress(); renderLadder();
+    save(LS_PROG, prog);
+    markDate("sim:"+id); recordActivity();
+    if(level()>=3) markDate("level:3");
+    renderProgress(); renderLadder(); renderAchievements();
     sbSync("simulation_attempts", {scenario_id:id, self_review_score:null, notes:null});
     if(btn){ btn.disabled = true; btn.textContent = "✓ اتدربت عليه"; }
   }
@@ -268,6 +300,7 @@
       e.preventDefault();
       var notes = $("#ws-notes").value.trim();
       var checked = $all("input[type=checkbox]", ws).filter(function(c){ return c.checked; }).length;
+      recordActivity();
       $("#ws-result").innerHTML = "<b>اتحفظت ورقة المراجعة على جهازك.</b> علّمت "+checked+" من ٦ نقاط. "
         + (checked>=5 ? "ممتاز — كده المحاكاة كاملة." : checked>=3 ? "كويس — راجع النقط اللي سبتها قبل السيناريو الجاي." : "لسه بدري — ارجع للسيناريو وجاوب نقطة نقطة.")
         + (notes ? "<br>ملاحظتك: "+esc(notes) : "");
@@ -300,6 +333,7 @@
       var aht = $("#k-aht").value.trim(), csat = parseInt($("#k-csat").value,10),
           qa = parseInt($("#k-qa").value,10), fcr = parseInt($("#k-fcr").value,10);
       if(!aht || isNaN(csat) || isNaN(qa) || isNaN(fcr)){ $("#kpi-msg").textContent="املأ الأربع خانات الأول."; return; }
+      recordActivity();
       kpi = [
         {k:"AHT", label:"متوسط زمن التعامل", value:aht, num:75, dir:"lower", target:"اسأل الـ TL عن تارجت الأكاونت بتاعك", note:"رقم دخلته بنفسك — قارنه بتارجت الأكاونت."},
         {k:"CSAT", label:"رضا العميل", value:csat+"%", num:csat, dir:"higher", target:"اسأل الـ TL عن تارجت الأكاونت بتاعك", note:"رقم دخلته بنفسك."},
@@ -366,5 +400,381 @@
   }
   function stageInfo(){ return (window.CX && CX.learnerStages) ? CX.learnerStages[level()] : {name:"مستجد", note:""}; }
 
-  renderAuth(); renderProgress(); renderLadder();
+  /* ---------- roles, referrals, achievements, admin ---------- */
+  var LS_REF_ALL="cx_demo_ref_all", LS_ACT="cx_demo_activity", LS_ACCOUNTS="cx_demo_accounts";
+  var REF_TIERS=[{count:1,total:25,badge:"سفير Cx"},{count:3,total:100,badge:""},{count:5,total:200,badge:"سفير مميز"}];
+  function todayISO(){ return new Date().toISOString().slice(0,10); }
+  function daysAgoISO(n){ var d=new Date(); d.setDate(d.getDate()-n); return d.toISOString().slice(0,10); }
+  function loadAccounts(){ return load(LS_ACCOUNTS, {}); }
+  function saveAccount(u){ if(!u||!u.name) return; var m=loadAccounts(); m[u.name]=u; save(LS_ACCOUNTS, m); }
+  if(user && !user.role) user.role = "learner";
+  function isAdmin(){ return !!(user && user.role === "admin"); }
+
+  /* --- referral codes + registry (demo: one browser, all local) --- */
+  function genRefCode(){
+    var chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789", out="";
+    for(var i=0;i<4;i++) out += chars.charAt(Math.floor(Math.random()*chars.length));
+    return "CX-" + out;
+  }
+  function refAll(){ return load(LS_REF_ALL, {}); }
+  function saveRefAll(v){ save(LS_REF_ALL, v); }
+  function ensureRefCode(){
+    if(!user || isAdmin()) return null;
+    if(!user.refCode){ user.refCode = genRefCode(); save(LS_USER, user); saveAccount(user); }
+    var all = refAll();
+    if(!all[user.refCode]){ all[user.refCode] = {owner:user.name, invited:[], ledger:[]}; saveRefAll(all); }
+    return user.refCode;
+  }
+  function myRefEntry(){
+    var code = ensureRefCode(); if(!code) return null;
+    var all = refAll(); return all[code] || {owner:user.name, invited:[], ledger:[]};
+  }
+  function myRefBalance(){
+    var e = myRefEntry(); if(!e) return 0;
+    return e.ledger.reduce(function(t,r){ return t + (r.amount||0); }, 0);
+  }
+  function countedRefs(entry){
+    return (entry.invited||[]).filter(function(f){ return f.status === "credited"; }).length;
+  }
+  /* Milestone awards (cumulative totals): 1st counted = 25, 3rd = +75 (total 100), 5th = +100 (total 200). */
+  function refAwardForCount(count){
+    if(count===1) return 25; if(count===3) return 75; if(count===5) return 100; return 0;
+  }
+  function claimReferral(code, friendName){
+    if(!code || !friendName) return;
+    var all = refAll(); var entry = all[code];
+    if(!entry) return;
+    if(entry.owner === friendName) return; // cannot refer yourself
+    var exists = entry.invited.some(function(f){ return f.name === friendName; });
+    if(!exists){ entry.invited.push({name:friendName, status:"registered", date:todayISO()}); saveRefAll(all); }
+  }
+  function onLesson1Done(){
+    if(!user || !user.referredBy) return;
+    var all = refAll(); var entry = all[user.referredBy];
+    if(!entry) return;
+    var f = null;
+    entry.invited.forEach(function(x){ if(x.name === user.name) f = x; });
+    if(!f || f.status !== "registered") return;
+    f.status = "lesson1_done";
+    var count = countedRefs(entry) + 1; // this one is about to count
+    var award = refAwardForCount(count);
+    f.status = "credited";
+    if(award > 0) entry.ledger.push({amount:award, reason:"دعوة محسوبة — " + user.name + " خلّص الدرس الأول", date:todayISO()});
+    saveRefAll(all);
+  }
+  function seedDemoData(){
+    prog = {lessons:[1,2], sims:["s1"], weeks:[], dates:{"lesson:1":daysAgoISO(3),"lesson:2":daysAgoISO(1),"sim:s1":daysAgoISO(1)}};
+    save(LS_PROG, prog);
+    save(LS_ACT, [daysAgoISO(2), daysAgoISO(1), todayISO()]);
+    var code = ensureRefCode();
+    var all = refAll();
+    all[code] = {owner:user.name, invited:[
+      {name:"سارة أحمد", status:"credited", date:daysAgoISO(3)},
+      {name:"كريم علي", status:"registered", date:daysAgoISO(1)},
+      {name:"يوسف إبراهيم", status:"registered", date:todayISO()}
+    ], ledger:[{amount:25, reason:"دعوة محسوبة — سارة أحمد خلّصت الدرس الأول", date:daysAgoISO(3)}]};
+    saveRefAll(all);
+  }
+
+  /* --- practice activity + streak --- */
+  function recordActivity(){
+    var a = load(LS_ACT, []); var t = todayISO();
+    if(a.indexOf(t)===-1){ a.push(t); save(LS_ACT, a); }
+  }
+  function streakDays(){
+    var set = {}; load(LS_ACT, []).forEach(function(d){ set[d]=1; });
+    var d = new Date(); var n = 0;
+    if(!set[todayISO()]) d.setDate(d.getDate()-1); // streak counts up to yesterday if today is untouched
+    while(set[d.toISOString().slice(0,10)]){ n++; d.setDate(d.getDate()-1); }
+    return n;
+  }
+  function markDate(key){
+    if(!prog.dates) prog.dates = {};
+    if(!prog.dates[key]){ prog.dates[key] = todayISO(); save(LS_PROG, prog); }
+  }
+
+  /* --- achievements (derived only from real completed actions) --- */
+  function levelName(){ return stageInfo().name; }
+  function computeAchievements(){
+    var counted = myRefEntry() ? countedRefs(myRefEntry()) : 0;
+    var st = streakDays();
+    var lv = level();
+    var list = [
+      {id:"first-lesson", icon:"👣", name:"أول خطوة", desc:"خلّصت الدرس الأول — بداية الطريق.",
+       unlocked: prog.lessons.indexOf(1)!==-1, date: prog.dates && prog.dates["lesson:1"],
+       hint:"خلّص الدرس الأول من صفحة «اتعلم».",
+       share:"أنا خلّصت أول درس في أكاديمية Cx — أول خطوة في طريقي لأول وظيفة كول سنتر."},
+      {id:"all-lessons", icon:"📚", name:"جاهز للتقديم", desc:"خلّصت الدروس الأربعة كلها.",
+       unlocked: prog.lessons.length>=4, date: prog.dates && prog.dates["lesson:4"],
+       hint:"خلّص الدروس الأربعة من صفحة «اتعلم».",
+       share:"أنا خلّصت الدروس الأربعة في أكاديمية Cx — جاهز للتقديم على أول وظيفة."},
+      {id:"sims", icon:"🎭", name:"محاكي محترف", desc:"اتدربت على السيناريوهات التلاتة.",
+       unlocked: prog.sims.length>=3, date: prog.dates && prog.dates["sim:s3"],
+       hint:"اتدرّب على السيناريوهات التلاتة من صفحة «اشتغل وتدرّب».",
+       share:"أنا اتدربت على ٣ سيناريوهات عملاء في أكاديمية Cx — بقيت أتعامل مع العميل الغضبان بثقة أكتر."},
+      {id:"referrer", icon:"🤝", name:"سفير Cx", desc:"صاحبك سجّل وخلّص الدرس الأول عن طريقك.",
+       unlocked: counted>=1, date: null,
+       hint:"ادعُ صاحب يكمل الدرس الأول من صفحة «ادعُ صحابك».",
+       share:"أنا بقيت سفير Cx — صاحبي سجّل وخلّص الدرس الأول عن طريقي."},
+      {id:"top-referrer", icon:"🌟", name:"سفير مميز", desc:"خمس دعوات محسوبة — و٢٠٠ كريديت.",
+       unlocked: counted>=5, date: null,
+       hint:"خمس دعوات محسوبة: كل صاحب يسجّل ويخلّص الدرس الأول.",
+       share:"أنا وصلت لـ ٥ دعوات محسوبة في أكاديمية Cx — سفير مميز."},
+      {id:"ladder", icon:"🪜", name:"أول درجة على السلم", desc:"وصلت لمستوى «وكيل (تدريبي)» في التدريب.",
+       unlocked: lv>=3, date: prog.dates && prog.dates["level:3"],
+       hint:"خلّص الدروس الأربعة والسيناريوهات التلاتة.",
+       share:"أنا وصلت لأول درجة على سلم الترقية في أكاديمية Cx — وكيل (تدريبي)."},
+      {id:"streak", icon:"🔥", name:"أسبوع متواصل", desc:"اتدربت ٧ أيام ورا بعض — الاستمرارية هي اللي بتبني الأرقام.",
+       unlocked: st>=7, date: null, streak: st,
+       hint:"اتدرّب كل يوم — متتاليتك دلوقتي " + st + " من ٧ أيام.",
+       share:"أنا اتدربت ٧ أيام ورا بعض في أكاديمية Cx — الاستمرارية هي اللي بتبني الأرقام."}
+    ];
+    return list;
+  }
+  var currentShare = null;
+  function shareTextFor(ach){
+    return ach.share + " — شوف الأكاديمية: " + siteUrl();
+  }
+  function siteUrl(){
+    try{ return location.href.split("/").slice(0,-1).join("/") + "/"; }
+    catch(e){ return "https://cxwmo-debug.github.io/cx-with-mohamed-academy/"; }
+  }
+  function renderAchievements(){
+    var wrap = $("#achievements-list"); if(!wrap) return;
+    var list = computeAchievements();
+    wrap.innerHTML = list.map(function(a){
+      var cls = a.unlocked ? "" : " locked";
+      var badge = a.unlocked
+        ? '<span class="tag free">✓ اتفتح' + (a.date ? ' — ' + esc(a.date) : '') + '</span>'
+        : '<span class="tag later">🔒 مقفول</span>';
+      var action = a.unlocked
+        ? '<button class="btn btn-teal" type="button" data-share-ach="'+a.id+'">شارك إنجازك</button>'
+        : '<p class="small">عشان تفتحه: ' + esc(a.hint) + '</p>';
+      return '<div class="card ach'+cls+'"><div class="ach-icon">'+a.icon+'</div>'
+        + '<h3>'+esc(a.name)+' '+badge+'</h3><p>'+esc(a.desc)+'</p>' + action + '</div>';
+    }).join("");
+    $all("[data-share-ach]", wrap).forEach(function(b){
+      b.addEventListener("click", function(){ openShareCard(b.getAttribute("data-share-ach")); });
+    });
+  }
+  function openShareCard(id){
+    var ach = null;
+    computeAchievements().forEach(function(a){ if(a.id===id) ach = a; });
+    if(!ach || !ach.unlocked) return;
+    currentShare = ach;
+    var w = $("#share-card-wrap"); if(!w) return;
+    $("#share-ach-name").textContent = ach.name;
+    $("#share-user-name").textContent = user ? user.name : "متدرب";
+    $("#share-user-level").textContent = "مستواك: " + levelName();
+    $("#share-ach-date").textContent = ach.date || todayISO();
+    $("#share-msg").textContent = "";
+    w.classList.remove("hidden");
+    w.scrollIntoView({behavior:"smooth", block:"nearest"});
+  }
+  function copyText(t, msgEl, okMsg){
+    function done(){ if(msgEl) msgEl.textContent = okMsg; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(done, function(){ fallbackCopy(t); done(); });
+    } else { fallbackCopy(t); done(); }
+  }
+  function fallbackCopy(t){
+    try{
+      var ta = document.createElement("textarea"); ta.value = t;
+      document.body.appendChild(ta); ta.select();
+      document.execCommand("copy"); document.body.removeChild(ta);
+    }catch(e){}
+  }
+  var shareWinBtn = $("#share-win");
+  if(shareWinBtn) shareWinBtn.addEventListener("click", function(){
+    if(!currentShare) return;
+    var text = shareTextFor(currentShare);
+    if(navigator.share){
+      navigator.share({title:"إنجازي في أكاديمية Cx", text:text, url:siteUrl()}).catch(function(){});
+    } else {
+      copyText(text, $("#share-msg"), "اتنسخ — ابعته لصحابك.");
+    }
+  });
+  var shareCopyBtn = $("#share-copy");
+  if(shareCopyBtn) shareCopyBtn.addEventListener("click", function(){
+    if(!currentShare) return;
+    copyText(shareTextFor(currentShare), $("#share-msg"), "اتنسخ رابط إنجازك — ابعته لصحابك.");
+  });
+  var shareDlBtn = $("#share-download");
+  if(shareDlBtn) shareDlBtn.addEventListener("click", function(){
+    if(!currentShare) return;
+    try{
+      var c = document.createElement("canvas"); c.width = 900; c.height = 520;
+      var x = c.getContext("2d");
+      var g = x.createLinearGradient(0,0,900,520); g.addColorStop(0,"#12304A"); g.addColorStop(1,"#0f4a48");
+      x.fillStyle = g; x.fillRect(0,0,900,520);
+      x.strokeStyle = "#E8AC46"; x.lineWidth = 10; x.strokeRect(14,14,872,492);
+      x.fillStyle = "#E8AC46"; x.font = "90px sans-serif"; x.textAlign = "center"; x.fillText("🎧", 450, 130);
+      x.fillStyle = "#ffffff"; x.font = "bold 54px sans-serif"; x.direction = "rtl";
+      x.fillText(currentShare.name, 450, 220);
+      x.fillStyle = "#dcebf0"; x.font = "34px sans-serif";
+      x.fillText((user?user.name:"متدرب") + " · مستواك: " + levelName(), 450, 290);
+      x.fillStyle = "#9db8c4"; x.font = "28px sans-serif";
+      x.fillText(currentShare.date || todayISO(), 450, 350);
+      x.fillStyle = "#ffe1a0"; x.font = "bold 30px sans-serif";
+      x.fillText("Cx with Mohamed — CallElite Academy", 450, 440);
+      var a = document.createElement("a");
+      a.href = c.toDataURL("image/png");
+      a.download = "cx-achievement-" + currentShare.id + ".png";
+      a.click();
+      $("#share-msg").textContent = "اتحمّلت الصورة — شاركها من جهازك.";
+    }catch(e){
+      $("#share-msg").textContent = "تحميل الصورة مش متاح في المتصفح ده — استخدم زرار «شارك» أو «انسخ الرابط».";
+    }
+  });
+
+  /* --- referral page --- */
+  function refInviteLink(){
+    var code = ensureRefCode(); if(!code) return "";
+    return siteUrl() + "auth.html?ref=" + encodeURIComponent(code);
+  }
+  function renderRefer(){
+    var codeEl = $("#ref-code"); if(!codeEl) return;
+    if(!user){
+      codeEl.textContent = "—";
+      $("#ref-link").value = "اعمل حساب الأول عشان يظهر رابط دعوتك.";
+      return;
+    }
+    var code = ensureRefCode();
+    codeEl.textContent = code;
+    $("#ref-link").value = refInviteLink();
+    if(sb){ // Supabase mode: read real referrals + ledger (best effort; demo is the source of truth until then)
+      sbUserId(function(uid){
+        sb.from("referrals").select("*").eq("referrer_id", uid).order("created_at", {ascending:false}).then(function(res){
+          if(res.data) paintReferrals(res.data.map(function(r){
+            return {name:r.referred_name || r.referred_id, status:r.status, date:(r.created_at||"").slice(0,10), credits:r.credits_earned||0};
+          }));
+        }, function(){});
+        sb.from("credit_ledger").select("*").eq("user_id", uid).order("created_at", {ascending:false}).then(function(res){
+          if(res.data){
+            var bal = res.data.reduce(function(t,r){ return t + (r.amount||0); }, 0);
+            $("#credits-balance").textContent = bal;
+            $("#credits-ledger").innerHTML = res.data.map(function(r){
+              return '<p class="small">+' + r.amount + ' كريديت — ' + esc(r.reason||"") + ' <span class="small">(' + esc((r.created_at||"").slice(0,10)) + ')</span></p>';
+            }).join("") || '<p class="small">لسه مفيش رصيد.</p>';
+          }
+        }, function(){});
+      });
+      return;
+    }
+    var entry = myRefEntry();
+    $("#credits-balance").textContent = myRefBalance();
+    var led = $("#credits-ledger");
+    led.innerHTML = entry.ledger.length ? entry.ledger.map(function(r){
+      return '<p class="small">+' + r.amount + ' كريديت — ' + esc(r.reason) + ' <span class="small">(' + esc(r.date) + ')</span></p>';
+    }).join("") : '<p class="small">لسه مفيش رصيد — ابعت رابط دعوتك لأول صاحب.</p>';
+    paintReferrals(entry.invited.map(function(f){
+      return {name:f.name, status:f.status, date:f.date, credits:0};
+    }));
+  }
+  function paintReferrals(list){
+    var wrap = $("#invited-list"); if(!wrap) return;
+    if(!list.length){ wrap.innerHTML = "<p>لسه مدعوتش حد — ابعت رابطك لأول صاحب.</p>"; return; }
+    var label = {registered:"سجّل بس", lesson1_done:"خلّص الدرس الأول", credited:"اتحسبت ✓"};
+    wrap.innerHTML = '<div class="table-wrap"><table><thead><tr><th>الصاحب</th><th>الحالة</th><th>التاريخ</th></tr></thead><tbody>'
+      + list.map(function(f){
+        return "<tr><td><b>" + esc(f.name) + "</b></td><td>" + esc(label[f.status] || f.status) + "</td><td>" + esc(f.date || "—") + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+  }
+  var refCopyBtn = $("#ref-copy");
+  if(refCopyBtn) refCopyBtn.addEventListener("click", function(){
+    var v = $("#ref-link").value;
+    if(!v || v.indexOf("http") !== 0){ $("#ref-msg").textContent = "اعمل حساب الأول عشان يظهر رابط دعوتك."; return; }
+    copyText(v, $("#ref-msg"), "اتنسخ رابط دعوتك — ابعته لصحابك.");
+  });
+  var refShareBtn = $("#ref-share");
+  if(refShareBtn) refShareBtn.addEventListener("click", function(){
+    var v = $("#ref-link").value;
+    if(!v || v.indexOf("http") !== 0){ $("#ref-msg").textContent = "اعمل حساب الأول عشان يظهر رابط دعوتك."; return; }
+    var text = "تعالى اتعلم شغل الكول سنتر معايا في أكاديمية Cx — ابدأ من الدرس الأول وخلّصه، وهنكسب احنا الاتنين. رابط دعوتي: " + v;
+    if(navigator.share){ navigator.share({title:"دعوة لأكاديمية Cx", text:text, url:v}).catch(function(){}); }
+    else { copyText(text, $("#ref-msg"), "اتنسخت الدعوة — ابعتها لصحابك."); }
+  });
+
+  /* --- admin dashboard --- */
+  var DEMO_ADMIN_LEARNERS = [
+    {name:"أحمد محمد", level:"وكيل (تدريبي)", lessons:4, sims:3, last:"اليوم", refs:2, credits:25},
+    {name:"سارة أحمد", level:"جاهز", lessons:4, sims:2, last:"أمس", refs:1, credits:25},
+    {name:"كريم علي", level:"متدرب", lessons:2, sims:1, last:"أمس", refs:0, credits:0},
+    {name:"منى حسن", level:"مستجد", lessons:1, sims:0, last:"قبل ٣ أيام", refs:0, credits:0},
+    {name:"عمر خالد", level:"جاهز", lessons:3, sims:3, last:"اليوم", refs:3, credits:100},
+    {name:"يوسف إبراهيم", level:"متدرب", lessons:2, sims:0, last:"قبل يومين", refs:0, credits:0},
+    {name:"نور الدين", level:"وكيل (تدريبي)", lessons:4, sims:3, last:"اليوم", refs:5, credits:200},
+    {name:"هدى سامي", level:"مستجد", lessons:0, sims:0, last:"قبل أسبوع", refs:0, credits:0}
+  ];
+  var DEMO_ADMIN_REFERRALS = [
+    {referrer:"نور الدين", friend:"يوسف إبراهيم", status:"credited", credits:100, date:"اليوم"},
+    {referrer:"عمر خالد", friend:"منى حسن", status:"credited", credits:75, date:"أمس"},
+    {referrer:"أحمد محمد", friend:"سارة أحمد", status:"credited", credits:25, date:"قبل ٣ أيام"},
+    {referrer:"سارة أحمد", friend:"كريم علي", status:"registered", credits:0, date:"أمس"},
+    {referrer:"عمر خالد", friend:"هدى سامي", status:"registered", credits:0, date:"اليوم"}
+  ];
+  function renderAdmin(){
+    var guard = $("#admin-guard"), dash = $("#admin-dash");
+    if(!guard || !dash) return;
+    if(!isAdmin()){ guard.classList.remove("hidden"); dash.classList.add("hidden"); return; }
+    guard.classList.add("hidden"); dash.classList.remove("hidden");
+    if(sb){
+      sb.from("profiles").select("id,display_name,role,referral_code,created_at").then(function(res){
+        if(res.error || !res.data){ $("#admin-learners tbody").innerHTML = "<tr><td colspan='7'>مش قادر أقرأ المتدربين دلوقتي — اتأكد إن ملف supabase-referrals.sql اتشغّل وإن حسابك مدير.</td></tr>"; return; }
+        var learners = res.data.filter(function(p){ return p.role !== "admin"; });
+        paintAdminLearners(learners.map(function(p){
+          return {name:p.display_name, level:"—", lessons:"—", sims:"—", last:"—", refs:"—", credits:"—"};
+        }));
+        $all("[data-admin-total]").forEach(function(el){
+          var k = el.getAttribute("data-admin-total");
+          if(k==="learners") el.textContent = learners.length;
+        });
+      }, function(){});
+      sb.from("referrals").select("*").order("created_at", {ascending:false}).limit(20).then(function(res){
+        if(res.data) paintAdminReferrals(res.data.map(function(r){
+          return {referrer:r.referrer_id, friend:r.referred_name || r.referred_id, status:r.status, credits:r.credits_earned||0, date:(r.created_at||"").slice(0,10)};
+        }));
+      }, function(){});
+      return;
+    }
+    var L = DEMO_ADMIN_LEARNERS;
+    var totals = {
+      learners: L.length,
+      lessons: L.reduce(function(t,x){ return t + x.lessons; }, 0),
+      sims: L.reduce(function(t,x){ return t + x.sims; }, 0),
+      referrals: L.reduce(function(t,x){ return t + x.refs; }, 0),
+      credits: L.reduce(function(t,x){ return t + x.credits; }, 0)
+    };
+    $all("[data-admin-total]").forEach(function(el){
+      el.textContent = totals[el.getAttribute("data-admin-total")];
+    });
+    paintAdminLearners(L);
+    paintAdminReferrals(DEMO_ADMIN_REFERRALS);
+  }
+  function paintAdminLearners(rows){
+    var tb = $("#admin-learners tbody"); if(!tb) return;
+    tb.innerHTML = rows.map(function(r){
+      return "<tr><td><b>" + esc(r.name) + "</b></td><td>" + esc(r.level) + "</td><td>" + r.lessons + "</td><td>" + r.sims + "</td><td>" + esc(r.last) + "</td><td>" + r.refs + "</td><td>" + r.credits + "</td></tr>";
+    }).join("");
+  }
+  function paintAdminReferrals(rows){
+    var wrap = $("#admin-referrals"); if(!wrap) return;
+    var label = {registered:"سجّل بس", lesson1_done:"خلّص الدرس الأول", credited:"اتحسبت ✓"};
+    wrap.innerHTML = '<div class="table-wrap"><table><thead><tr><th>الداعي</th><th>المدعو</th><th>الحالة</th><th>رصيد</th><th>التاريخ</th></tr></thead><tbody>'
+      + rows.map(function(r){
+        return "<tr><td>" + esc(r.referrer) + "</td><td><b>" + esc(r.friend) + "</b></td><td>" + esc(label[r.status] || r.status) + "</td><td>" + (r.credits || 0) + "</td><td>" + esc(r.date || "—") + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+  }
+
+  /* --- test hooks (demo logic only; harmless in the browser) --- */
+  window.CX_APP = {
+    refAwardForCount: refAwardForCount,
+    computeAchievements: computeAchievements,
+    streakDays: streakDays,
+    countedRefs: countedRefs,
+    claimReferral: claimReferral,
+    onLesson1Done: onLesson1Done
+  };
+
+  renderAuth(); renderProgress(); renderLadder(); renderAchievements(); renderRefer(); renderAdmin();
 })();
